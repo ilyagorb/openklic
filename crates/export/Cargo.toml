@@ -1,0 +1,22 @@
+[package]
+name = "openklic-export"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "KLIC leveringen as files other programs open: a GeoPackage with a QGIS project or an ArcGIS Pro layer file, shapefiles, DXF for CAD, GeoJSON and the documents. All in RD New."
+
+[dependencies]
+openklic-imkl = { path = "../imkl" }
+openklic-layers = { path = "../layers" }
+# SQLite itself, built from source on every target: natively by `cc`, in the browser through
+# sqlite-wasm-rs with clang. `serialize` hands the finished in-memory database out as bytes.
+rusqlite = { version = "0.43", features = ["bundled", "serialize"] }
+serde_json = "1"
+# The ArcGIS download is a zip: the GeoPackage and its layer file side by side.
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[lints]
+workspace = true

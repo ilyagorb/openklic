@@ -1,0 +1,25 @@
+# Real KLIC leveringen never enter this repository: a levering carries names and contact details
+# and is licensed to whoever requested it. Real ones are reached through OPENKLIC_CORPUS; anything
+# dropped here by hand stays out too.
+/fixtures/corpus/
+/fixtures/private/
+*.kkv_*
+
+# Build output
+/dist/
+/target/
+node_modules/
+
+# Local environment and editor state
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+*.swp
+
+# Python, and the engine maturin develop builds into the package folder
+__pycache__/
+*.pyc
+*.pyd
+*.so

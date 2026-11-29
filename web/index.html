@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No request leaves this site but for PDOK's map tiles, once a levering is open.
+     GitHub Pages sends no headers of ours, so the policy is here.
+     Frames only from blob: URLs: a PDF of the levering, shown in the documents viewer. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data: https://service.pdok.nl; connect-src 'self'; worker-src 'self'; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>OpenKLIC: bekijk uw KLIC-levering</title>
+<meta name="description" content="Open de zip-bestanden van uw KLIC-melding: de kabels en leidingen op de kaart, de netbeheerders en hun contactgegevens, en downloads voor QGIS, ArcGIS en CAD. De gegevens blijven op uw computer.">
+<meta name="theme-color" content="#ea580c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/intro.js"></script>
+</head>
+<body>
+<input type="file" id="file" accept=".zip,application/zip" multiple hidden>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="OpenKLIC">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="#fff" stroke="#d0d7de"/><circle cx="10" cy="19.6" r="5.4" fill="#ea580c"/><g fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M21.6 15.2 26.6 24" stroke="#c80000"/><path d="M19.2 17.2 26.2 8.4" stroke="#00ff00"/><path d="M18.8 8v16" stroke="#ffd750"/></g></svg>
+    <span>Open<b>KLIC</b></span>
+  </a>
+  <div class="levering-title">
+    <span id="levering-name"></span>
+    <small id="levering-sub"></small>
+  </div>
+  <nav class="top-actions">
+    <button class="secondary viewer-only" data-action="open">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span data-t="addLevering">Levering toevoegen</span>
+    </button>
+    <button id="docs-button" class="secondary viewer-only">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span data-t="docsButton">Documenten</span>
+    </button>
+    <div class="menu-wrap viewer-only">
+      <button id="download-button" aria-haspopup="true" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-t="download">Downloaden</span>
+      </button>
+      <div id="download-menu" class="menu menu-right" hidden></div>
+    </div>
+  </nav>
+</header>
+
+<main id="welcome">
+  <!-- The logo, played once by intro.js across the top quarter: a levering that turns into it. -->
+  <section class="intro">
+    <svg id="intro" class="intro-logo" role="img" aria-label="OpenKLIC" data-t-title="introReplay"></svg>
+  </section>
+
+  <section class="drop-band">
+    <div class="dropzone" id="dropzone">
+      <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M24 30V8m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28v8a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <div class="drop-text">
+        <h2 data-t="dropTitle">Sleep uw KLIC-leveringen hierheen</h2>
+        <p class="hint" data-t="dropHint"></p>
+      </div>
+      <span class="or" data-t="dropOr">of</span>
+      <button data-action="open" data-t="dropButton">Kies zip-bestanden</button>
+    </div>
+  </section>
+
+  <section class="welcome-cards">
+    <article class="welcome-card">
+      <h3 data-t="cardViewTitle"></h3>
+      <p data-t="cardViewText"></p>
+    </article>
+    <article class="welcome-card">
+      <h3 data-t="cardLocalTitle"></h3>
+      <p data-t="cardLocalText"></p>
+    </article>
+    <article class="welcome-card">
+      <h3 data-t="cardManyTitle"></h3>
+      <p data-t="cardManyText"></p>
+    </article>
+    <article class="welcome-card">
+      <h3 data-t="cardPythonTitle"></h3>
+      <p data-t="cardPythonText"></p>
+      <pre><code>pip install openklic</code></pre>
+      <!-- The only link to the repository on the page; its address is in strings.js. -->
+      <a id="repository-link" class="repository-link" rel="noopener noreferrer" data-t="pythonLink"></a>
+    </article>
+  </section>
+
+  <!-- At the bottom of the window when the page is shorter than it, else after the page. -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="./" aria-label="OpenKLIC">
+          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="#fff" stroke="#d0d7de"/><circle cx="10" cy="19.6" r="5.4" fill="#ea580c"/><g fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M21.6 15.2 26.6 24" stroke="#c80000"/><path d="M19.2 17.2 26.2 8.4" stroke="#00ff00"/><path d="M18.8 8v16" stroke="#ffd750"/></g></svg>
+          <span>Open<b>KLIC</b></span>
+        </a>
+        <p data-t="footerTagline"></p>
+      </div>
+      <div class="footer-notes">
+        <p data-t="footerLicence"></p>
+        <p data-t="footerNotKadaster"></p>
+      </div>
+    </div>
+    <p class="footer-bottom">© 2026 Ilya Gorbunov, University of Twente</p>
+  </footer>
+</main>
+
+<main id="viewer" hidden>
+  <aside class="sidebar" aria-label="Lagen, netbeheerders en leveringen">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-lagen" data-tab="lagen" aria-controls="panel-lagen" aria-selected="true" data-t="tabs.lagen">Lagen</button>
+      <button role="tab" id="tab-netbeheerders" data-tab="netbeheerders" aria-controls="panel-netbeheerders" aria-selected="false" tabindex="-1" data-t="tabs.netbeheerders">Netbeheerders</button>
+      <button role="tab" id="tab-leveringen" data-tab="leveringen" aria-controls="panel-leveringen" aria-selected="false" tabindex="-1" data-t="tabs.leveringen">Leveringen</button>
+    </div>
+    <div class="panels">
+      <section role="tabpanel" id="panel-lagen" aria-labelledby="tab-lagen"></section>
+      <section role="tabpanel" id="panel-netbeheerders" aria-labelledby="tab-netbeheerders" hidden></section>
+      <section role="tabpanel" id="panel-leveringen" aria-labelledby="tab-leveringen" hidden></section>
+    </div>
+  </aside>
+  <button id="sidebar-toggle" class="sidebar-toggle" data-t-title="panelToggle" aria-label="Paneel tonen of verbergen">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+  </button>
+
+  <div class="map-wrap">
+    <canvas id="map" tabindex="0" aria-label="Kaart van de leveringen"></canvas>
+    <div class="map-controls">
+      <div class="menu-wrap">
+        <button id="layers-button" class="map-button" aria-haspopup="true" aria-expanded="false" data-t-title="mapLayers">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m3 13 9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="layers-menu" class="menu menu-left" hidden>
+          <p class="menu-heading" data-t="mapBackground">Achtergrond</p>
+          <div id="basemap-options" role="radiogroup"></div>
+          <label class="menu-slider"><span data-t="mapOpacity">Doorzichtigheid</span>
+            <input type="range" id="opacity" min="0" max="90" value="90">
+          </label>
+          <p class="fine" id="map-source" data-t="mapSource"></p>
+        </div>
+      </div>
+      <div class="zoom-buttons">
+        <button id="zoom-in" class="map-button" data-t-title="zoomInButton" aria-label="Inzoomen">+</button>
+        <button id="zoom-out" class="map-button" data-t-title="zoomOutButton" aria-label="Uitzoomen">−</button>
+      </div>
+      <button id="zoom-fit" class="map-button" data-t-title="zoomFit" aria-label="Alle leveringen">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="measure-button" class="map-button" aria-pressed="false" data-t-title="measure" aria-label="Afstand meten">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m3.5 16.5 13-13 4 4-13 13-4-4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8 12 2 2m1-5 2 2m1-5 2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="scale">
+      <div id="scalebar"><div id="scalebar-bar"></div><span id="scalebar-text"></span></div>
+      <span id="coords"></span>
+    </div>
+    <!-- What the map lacks, for as long as it does: a levering that is not complete, a
+         netbeheerder that has not delivered, objects that could not be drawn (in whole). -->
+    <div id="map-warnings" class="map-warnings" role="status" hidden></div>
+    <p id="map-note" class="map-note" role="status" hidden></p>
+  </div>
+
+  <aside id="detail" class="detail" hidden aria-label="Object">
+    <button id="detail-close" class="detail-close" data-t-title="close" aria-label="Sluiten">×</button>
+    <div id="detail-body"></div>
+  </aside>
+</main>
+
+<div id="loading" class="loading" hidden role="status">
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="loading-text"></p>
+</div>
+
+<div class="drop-overlay" aria-hidden="true"><p data-t="dropActive">Laat los om te openen</p></div>
+
+<!-- The documents of the open leveringen (web/js/documents.js fills it). -->
+<dialog id="docs" class="docs" aria-labelledby="docs-title"></dialog>
+
+<!-- How a download with the documents works in QGIS and ArcGIS Pro (web/js/downloads.js). -->
+<dialog id="demo" class="demo" aria-labelledby="demo-title" tabindex="-1"></dialog>
+
+<dialog id="error">
+  <h2 id="error-title" data-t="errorTitle">Deze levering kan niet worden geopend</h2>
+  <ul id="error-list" class="error-list"></ul>
+  <details><summary data-t="errorDetail">Technische melding</summary><pre id="error-detail"></pre></details>
+  <button id="error-close" data-t="close">Sluiten</button>
+</dialog>
+</body>
+</html>

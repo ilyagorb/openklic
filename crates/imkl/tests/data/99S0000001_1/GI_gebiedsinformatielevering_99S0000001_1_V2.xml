@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A synthetic IMKL 2.0 levering, written by hand for the reading crate's tests. Every value is
+     made up; no real delivery is in it. It touches every kind of value and geometry the reader
+     handles, so that the robustness test (tests/robustness.rs) mutates all of them. -->
+<gml:FeatureCollection xmlns:gml="http://www.opengis.net/gml/3.2"
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:imkl="http://www.geostandaarden.nl/imkl/wibon"
+    xmlns:net="http://inspire.ec.europa.eu/schemas/net/4.0"
+    xmlns:base="http://inspire.ec.europa.eu/schemas/base/3.3"
+    xmlns:us-net-common="http://inspire.ec.europa.eu/schemas/us-net-common/4.0"
+    xmlns:us-net-el="http://inspire.ec.europa.eu/schemas/us-net-el/4.0"
+    xmlns:gmd="http://www.isotc211.org/2005/gmd"
+    gml:id="nl.imkl-KL9999.collectie"
+    xsi:schemaLocation="http://www.geostandaarden.nl/imkl/wibon http://register.geostandaarden.nl/gmlapplicatieschema/imkl/2.0.0/imkl-wibon.xsd">
+  <gml:boundedBy>
+    <gml:Envelope srsName="urn:ogc:def:crs:EPSG::28992" srsDimension="2">
+      <gml:lowerCorner>120000.000 487000.000</gml:lowerCorner>
+      <gml:upperCorner>120400.500 487300.250</gml:upperCorner>
+    </gml:Envelope>
+  </gml:boundedBy>
+  <gml:featureMember>
+    <imkl:GebiedsinformatieLevering gml:id="nl.imkl-KL9999.levering">
+      <imkl:identificatie>
+        <imkl:NEN3610ID>
+          <imkl:namespace>nl.imkl-KL9999</imkl:namespace>
+          <imkl:lokaalID>levering</imkl:lokaalID>
+          <imkl:versie>1</imkl:versie>
+        </imkl:NEN3610ID>
+      </imkl:identificatie>
+      <imkl:beginLifespanVersion>2026-01-02T03:04:05.000+01:00</imkl:beginLifespanVersion>
+      <imkl:leveringsvolgnummer>1</imkl:leveringsvolgnummer>
+      <imkl:datumLeveringSamengesteld>2026-01-02T03:04:05.000+01:00</imkl:datumLeveringSamengesteld>
+      <imkl:indicatieLeveringCompleet>true</imkl:indicatieLeveringCompleet>
+      <imkl:achtergrondkaart>
+        <imkl:Achtergrondkaart>
+          <imkl:achtergrondkaartSoort xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/AchtergrondkaartSoortValue/bgt"/>
+          <imkl:kaartreferentie>GB_99S0000001_1.png</imkl:kaartreferentie>
+        </imkl:Achtergrondkaart>
+      </imkl:achtergrondkaart>
+      <imkl:aanvraag xlink:href="nl.imkl-KL9999.aanvraag"/>
+      <imkl:belanghebbende xlink:href="nl.imkl-KL9999.bh1"/>
+    </imkl:GebiedsinformatieLevering>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:GebiedsinformatieAanvraag gml:id="nl.imkl-KL9999.aanvraag">
+      <imkl:identificatie>
+        <imkl:NEN3610ID>
+          <imkl:namespace>nl.imkl-KL9999</imkl:namespace>
+          <imkl:lokaalID>aanvraag</imkl:lokaalID>
+        </imkl:NEN3610ID>
+      </imkl:identificatie>
+      <imkl:klicMeldnummer>99S0000001</imkl:klicMeldnummer>
+      <imkl:ordernummer>1</imkl:ordernummer>
+      <imkl:positienummer>1</imkl:positienummer>
+      <imkl:referentie><![CDATA[Proefsleuf <A> & B]]></imkl:referentie>
+      <imkl:aanvraagSoort xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/AanvraagSoortValue/graafmelding"/>
+      <imkl:aanvraagDatum>2026-01-01T12:00:00.000+01:00</imkl:aanvraagDatum>
+      <imkl:soortWerkzaamheden xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/SoortWerkzaamhedenValue/proefsleuf"/>
+      <imkl:locatieWerkzaamheden>
+        <imkl:Adres>
+          <imkl:openbareRuimteNaam>Voorbeeldstraat</imkl:openbareRuimteNaam>
+          <imkl:huisnummer>1</imkl:huisnummer>
+          <imkl:huisletter>a</imkl:huisletter>
+          <imkl:woonplaatsNaam>Voorbeeldstad</imkl:woonplaatsNaam>
+          <imkl:postcode>9999 ZZ</imkl:postcode>
+          <imkl:landcode xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/LandcodeValue/NL"/>
+        </imkl:Adres>
+      </imkl:locatieWerkzaamheden>
+      <imkl:omschrijvingWerkzaamheden>Een sleuf &amp; een put &#8212; &#x41;</imkl:omschrijvingWerkzaamheden>
+      <imkl:aanvrager>
+        <imkl:Aanvrager>
+          <imkl:contactpersoon>
+            <imkl:Contact>
+              <imkl:naam>A. Voorbeeld</imkl:naam>
+              <imkl:telefoon>0000-000000</imkl:telefoon>
+              <imkl:email>aanvrager@example.org</imkl:email>
+            </imkl:Contact>
+          </imkl:contactpersoon>
+          <imkl:organisatie>
+            <imkl:Organisatie>
+              <imkl:naam>Voorbeeld Graafbedrijf</imkl:naam>
+              <imkl:kvkNummer>00000000</imkl:kvkNummer>
+            </imkl:Organisatie>
+          </imkl:organisatie>
+        </imkl:Aanvrager>
+      </imkl:aanvrager>
+      <imkl:orientatiepolygoon xlink:href="nl.imkl-KL9999.orientatie"/>
+    </imkl:GebiedsinformatieAanvraag>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Orientatiepolygoon gml:id="nl.imkl-KL9999.orientatie">
+      <imkl:identificatie>
+        <imkl:NEN3610ID>
+          <imkl:namespace>nl.imkl-KL9999</imkl:namespace>
+          <imkl:lokaalID>orientatie</imkl:lokaalID>
+        </imkl:NEN3610ID>
+      </imkl:identificatie>
+      <imkl:geometrie>
+        <gml:Polygon gml:id="nl.imkl-KL9999.orientatie.g" srsName="urn:ogc:def:crs:EPSG::28992">
+          <gml:exterior>
+            <gml:LinearRing>
+              <gml:posList srsDimension="2">120000.000 487000.000 120400.500 487000.000 120400.500 487300.250 120000.000 487300.250 120000.000 487000.000</gml:posList>
+            </gml:LinearRing>
+          </gml:exterior>
+          <gml:interior>
+            <gml:LinearRing>
+              <gml:pos>120100.000 487100.000</gml:pos>
+              <gml:pos>120110.000 487100.000</gml:pos>
+              <gml:pos>120110.000 487110.000</gml:pos>
+              <gml:pos>120100.000 487100.000</gml:pos>
+            </gml:LinearRing>
+          </gml:interior>
+        </gml:Polygon>
+      </imkl:geometrie>
+    </imkl:Orientatiepolygoon>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Belanghebbende gml:id="nl.imkl-KL9999.bh1">
+      <imkl:identificatie>
+        <imkl:NEN3610ID>
+          <imkl:namespace>nl.imkl-KL9999</imkl:namespace>
+          <imkl:lokaalID>bh1</imkl:lokaalID>
+          <imkl:versie>2</imkl:versie>
+        </imkl:NEN3610ID>
+      </imkl:identificatie>
+      <imkl:beheerdersinformatieGeleverd>true</imkl:beheerdersinformatieGeleverd>
+      <imkl:betrokkenBijAanvraag>true</imkl:betrokkenBijAanvraag>
+      <imkl:indicatieEisVoorzorgsmaatregel>false</imkl:indicatieEisVoorzorgsmaatregel>
+      <imkl:netbeheerder xlink:href="nl.imkl-KL9999.beheerder"/>
+      <imkl:utiliteitsnet xlink:href="nl.imkl-KL9999.net1"/>
+      <imkl:geraaktBelangBijOrientatiepolygoon xlink:href="nl.imkl-KL9999.belang1"/>
+      <imkl:bijlage xlink:href="nl.imkl-KL9999.bijlage1"/>
+    </imkl:Belanghebbende>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Beheerder gml:id="nl.imkl-KL9999.beheerder">
+      <imkl:identificatie>
+        <imkl:NEN3610ID>
+          <imkl:namespace>nl.imkl-KL9999</imkl:namespace>
+          <imkl:lokaalID>beheerder</imkl:lokaalID>
+        </imkl:NEN3610ID>
+      </imkl:identificatie>
+      <imkl:bronhoudercode>KL9999</imkl:bronhoudercode>
+      <imkl:organisatie>
+        <imkl:Organisatie>
+          <imkl:naam>Netbeheerder Voorbeeld</imkl:naam>
+          <imkl:kvkNummer>00000001</imkl:kvkNummer>
+        </imkl:Organisatie>
+      </imkl:organisatie>
+      <imkl:websiteKlic>https://example.org/klic</imkl:websiteKlic>
+    </imkl:Beheerder>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Belang gml:id="nl.imkl-KL9999.belang1">
+      <imkl:identificatie>
+        <imkl:NEN3610ID>
+          <imkl:namespace>nl.imkl-KL9999</imkl:namespace>
+          <imkl:lokaalID>belang1</imkl:lokaalID>
+        </imkl:NEN3610ID>
+      </imkl:identificatie>
+      <imkl:omschrijving>Laagspanning in de wijk</imkl:omschrijving>
+      <imkl:thema xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/Thema/laagspanning"/>
+      <imkl:thema xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/Thema/middenspanning"/>
+      <imkl:contactBeschadiging>
+        <imkl:Contact>
+          <imkl:naam>Storingsdienst</imkl:naam>
+          <imkl:telefoon>0800-0000000</imkl:telefoon>
+          <imkl:email>storing@example.org</imkl:email>
+        </imkl:Contact>
+      </imkl:contactBeschadiging>
+    </imkl:Belang>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Utiliteitsnet gml:id="nl.imkl-KL9999.net1">
+      <imkl:identificatie>
+        <imkl:NEN3610ID>
+          <imkl:namespace>nl.imkl-KL9999</imkl:namespace>
+          <imkl:lokaalID>net1</imkl:lokaalID>
+        </imkl:NEN3610ID>
+      </imkl:identificatie>
+      <us-net-common:utilityNetworkType xlink:href="http://inspire.ec.europa.eu/codelist/UtilityNetworkTypeValue/electricity"/>
+      <us-net-common:authorityRole xlink:href="http://inspire.ec.europa.eu/codelist/RelatedPartyRoleValue/owner"/>
+      <us-net-common:disclaimer>
+        <gmd:PT_FreeText>
+          <gmd:textGroup>
+            <gmd:LocalisedCharacterString>Geen rechten te ontlenen.</gmd:LocalisedCharacterString>
+          </gmd:textGroup>
+        </gmd:PT_FreeText>
+      </us-net-common:disclaimer>
+      <imkl:thema xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/Thema/laagspanning"/>
+      <imkl:standaardDieptelegging uom="urn:ogc:def:uom:OGC::m">0.6</imkl:standaardDieptelegging>
+    </imkl:Utiliteitsnet>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:UtilityLink gml:id="nl.imkl-KL9999.ul1">
+      <net:inspireId>
+        <base:Identifier>
+          <base:localId>ul1</base:localId>
+          <base:namespace>nl.imkl-KL9999</base:namespace>
+        </base:Identifier>
+      </net:inspireId>
+      <net:inNetwork xlink:href="nl.imkl-KL9999.net1"/>
+      <net:centrelineGeometry>
+        <gml:LineString gml:id="nl.imkl-KL9999.ul1.g" srsName="urn:ogc:def:crs:EPSG::28992">
+          <gml:posList>120010.000 487010.000 120020.500 487015.250 120031.125 487012.000</gml:posList>
+        </gml:LineString>
+      </net:centrelineGeometry>
+      <net:fictitious>false</net:fictitious>
+      <us-net-common:currentStatus xlink:href="http://inspire.ec.europa.eu/codelist/ConditionOfFacilityValue/functional"/>
+      <us-net-common:validFrom xsi:nil="true" nilReason="unknown"/>
+    </imkl:UtilityLink>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:UtilityLink gml:id="nl.imkl-KL9999.ul2">
+      <net:inNetwork xlink:href="#nl.imkl-KL9999.net1"/>
+      <net:centrelineGeometry>
+        <gml:Curve gml:id="nl.imkl-KL9999.ul2.g" srsName="EPSG:28992">
+          <gml:segments>
+            <gml:LineStringSegment>
+              <gml:posList>120031.125 487012.000 120040.000 487020.000</gml:posList>
+            </gml:LineStringSegment>
+            <gml:LineStringSegment>
+              <gml:posList>120040.000 487020.000 120050.000 487020.000 120060.000 487030.000</gml:posList>
+            </gml:LineStringSegment>
+          </gml:segments>
+        </gml:Curve>
+      </net:centrelineGeometry>
+    </imkl:UtilityLink>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Elektriciteitskabel gml:id="nl.imkl-KL9999.kabel1">
+      <net:inspireId>
+        <base:Identifier>
+          <base:localId>kabel1</base:localId>
+          <base:namespace>nl.imkl-KL9999</base:namespace>
+        </base:Identifier>
+      </net:inspireId>
+      <net:inNetwork xlink:href="nl.imkl-KL9999.net1"/>
+      <net:link xlink:href="nl.imkl-KL9999.ul1"/>
+      <net:link xlink:href="nl.imkl-KL9999.ul2"/>
+      <us-net-common:currentStatus xlink:href="http://inspire.ec.europa.eu/codelist/ConditionOfFacilityValue/functional"/>
+      <us-net-common:validFrom xsi:nil="true" nilReason="unknown"/>
+      <us-net-common:verticalPosition>underground</us-net-common:verticalPosition>
+      <us-net-common:utilityDeliveryType xlink:href="http://inspire.ec.europa.eu/codelist/UtilityDeliveryTypeValue/distribution"/>
+      <us-net-common:warningType xsi:nil="true"/>
+      <us-net-el:operatingVoltage uom="urn:ogc:def:uom:OGC::V">400</us-net-el:operatingVoltage>
+      <us-net-el:nominalVoltage uom="urn:ogc:def:uom:OGC::V">230</us-net-el:nominalVoltage>
+      <imkl:label> 4x150 Al </imkl:label>
+      <imkl:omschrijving></imkl:omschrijving>
+      <imkl:toelichting/>
+    </imkl:Elektriciteitskabel>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Kast gml:id="nl.imkl-KL9999.kast1">
+      <net:inNetwork xlink:href="nl.imkl-KL9999.net1"/>
+      <net:geometry>
+        <gml:Point gml:id="nl.imkl-KL9999.kast1.g" srsName="urn:ogc:def:crs:EPSG::28992">
+          <gml:pos>120031.125 487012.000</gml:pos>
+        </gml:Point>
+      </net:geometry>
+      <imkl:rotatiehoekSymbool uom="urn:ogc:def:uom:OGC::deg">45.5</imkl:rotatiehoekSymbool>
+      <imkl:bovengrondsZichtbaar>true</imkl:bovengrondsZichtbaar>
+    </imkl:Kast>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:DiepteTovMaaiveld gml:id="nl.imkl-KL9999.diepte1">
+      <imkl:inNetwork xlink:href="nl.imkl-KL9999.net1"/>
+      <imkl:ligging>
+        <gml:Point srsName="urn:ogc:def:crs:EPSG::7415">
+          <gml:pos>120020.500 487015.250 -0.80</gml:pos>
+        </gml:Point>
+      </imkl:ligging>
+      <imkl:dieptePeil uom="urn:ogc:def:uom:OGC::m">-0.8</imkl:dieptePeil>
+      <imkl:diepteAangrijpingspunt xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/DiepteAangrijpingspuntValue/bovenkant"/>
+    </imkl:DiepteTovMaaiveld>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Annotatie gml:id="nl.imkl-KL9999.annotatie1">
+      <imkl:inNetwork xlink:href="nl.imkl-KL9999.net1"/>
+      <imkl:label>LS 4x150</imkl:label>
+      <imkl:annotatieType xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/AnnotatieTypeValue/annotatielabel"/>
+      <imkl:ligging>
+        <gml:Point srsName="urn:ogc:def:crs:EPSG::28992"><gml:pos>120025.000 487018.000</gml:pos></gml:Point>
+      </imkl:ligging>
+      <imkl:rotatiehoek uom="urn:ogc:def:uom:OGC::deg">-12.25</imkl:rotatiehoek>
+      <imkl:labelpositie>
+        <imkl:Labelpositie>
+          <imkl:aangrijpingHorizontaal xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/AangrijpingHorizontaal/links"/>
+          <imkl:aangrijpingVerticaal xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/AangrijpingVerticaal/onder"/>
+        </imkl:Labelpositie>
+      </imkl:labelpositie>
+    </imkl:Annotatie>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Maatvoering gml:id="nl.imkl-KL9999.maat1">
+      <imkl:inNetwork xlink:href="nl.imkl-KL9999.net1"/>
+      <imkl:label>1.50</imkl:label>
+      <imkl:ligging>
+        <gml:LineString srsName="urn:ogc:def:crs:EPSG::28992">
+          <gml:pos>120010.000 487010.000</gml:pos>
+          <gml:pos>120011.500 487010.000</gml:pos>
+        </gml:LineString>
+      </imkl:ligging>
+    </imkl:Maatvoering>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:ExtraDetailinfo gml:id="nl.imkl-KL9999.extra1">
+      <imkl:inNetwork xlink:href="nl.imkl-KL9999.net1"/>
+      <imkl:extraInfoType xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/ExtraInfoTypeValue/huisaansluitschets"/>
+      <imkl:bestandLocatie>bronnen/KL9999/huisaansluiting1.pdf</imkl:bestandLocatie>
+      <imkl:bestandMediaType xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/BestandMediaTypeValue/PDF"/>
+      <imkl:ligging>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::28992">
+          <gml:surfaceMember>
+            <gml:Polygon>
+              <gml:exterior><gml:LinearRing><gml:posList>120050 487050 120060 487050 120060 487060 120050 487050</gml:posList></gml:LinearRing></gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+          <gml:surfaceMember>
+            <gml:Surface>
+              <gml:patches>
+                <gml:PolygonPatch>
+                  <gml:exterior><gml:LinearRing><gml:posList>120070 487070 120080 487070 120080 487080 120070 487070</gml:posList></gml:LinearRing></gml:exterior>
+                </gml:PolygonPatch>
+              </gml:patches>
+            </gml:Surface>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </imkl:ligging>
+    </imkl:ExtraDetailinfo>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:EigenTopografie gml:id="nl.imkl-KL9999.topo1">
+      <imkl:ligging>
+        <gml:MultiCurve srsName="urn:ogc:def:crs:EPSG::28992">
+          <gml:curveMember>
+            <gml:LineString><gml:posList>120100 487100 120110 487105</gml:posList></gml:LineString>
+          </gml:curveMember>
+          <gml:curveMember>
+            <gml:Curve><gml:segments><gml:LineStringSegment><gml:posList>120120 487100 120130 487105</gml:posList></gml:LineStringSegment></gml:segments></gml:Curve>
+          </gml:curveMember>
+        </gml:MultiCurve>
+      </imkl:ligging>
+    </imkl:EigenTopografie>
+  </gml:featureMember>
+  <gml:featureMember>
+    <imkl:Overig gml:id="nl.imkl-KL9999.overig1">
+      <imkl:ligging>
+        <gml:MultiPoint srsName="urn:ogc:def:crs:EPSG::28992">
+          <gml:pointMember><gml:Point><gml:pos>120200 487200</gml:pos></gml:Point></gml:pointMember>
+          <gml:pointMembers>
+            <gml:Point><gml:pos>120201 487201</gml:pos></gml:Point>
+            <gml:Point><gml:pos>120202 487202</gml:pos></gml:Point>
+          </gml:pointMembers>
+        </gml:MultiPoint>
+      </imkl:ligging>
+      <imkl:geometrieOnbekend>
+        <gml:Curve><gml:segments><gml:Arc><gml:posList>0 0 1 1 2 0</gml:posList></gml:Arc></gml:segments></gml:Curve>
+      </imkl:geometrieOnbekend>
+    </imkl:Overig>
+  </gml:featureMember>
+  <gml:featureMembers>
+    <imkl:AanduidingEisVoorzorgsmaatregel gml:id="nl.imkl-KL9999.eis1">
+      <imkl:inNetwork xlink:href="nl.imkl-KL9999.net1"/>
+      <imkl:geometrie>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::28992">
+          <gml:surfaceMembers>
+            <gml:Polygon>
+              <gml:exterior>
+                <gml:Ring>
+                  <gml:curveMember><gml:LineString><gml:posList>120300 487300 120310 487300 120310 487310</gml:posList></gml:LineString></gml:curveMember>
+                  <gml:curveMember><gml:LineString><gml:posList>120310 487310 120300 487300</gml:posList></gml:LineString></gml:curveMember>
+                </gml:Ring>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMembers>
+        </gml:MultiSurface>
+      </imkl:geometrie>
+    </imkl:AanduidingEisVoorzorgsmaatregel>
+    <imkl:Bijlage gml:id="nl.imkl-KL9999.bijlage1">
+      <imkl:bijlageType xlink:href="http://definities.geostandaarden.nl/imkl2015/id/waarde/BijlageTypeValue/algemeen"/>
+      <imkl:bestandLocatie>bronnen/KL9999/brief.pdf</imkl:bestandLocatie>
+      <?voorbeeld een processing instruction?>
+    </imkl:Bijlage>
+  </gml:featureMembers>
+</gml:FeatureCollection>

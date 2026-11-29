@@ -1,0 +1,116 @@
+# Every push and pull request: the engine's tests and lints, the licences, the Python package on
+# three systems and two Pythons, and the page built and checked in a real browser (with the
+# synthetic example levering only: real leveringen never enter this repository). A push to main
+# whose tests, licences and page checks pass deploys that same page to GitHub Pages.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      # The Python crate is an extension module: it is tested through Python, below.
+      - run: cargo test --workspace --exclude openklic-python
+
+  licences:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+        python: ["3.10", "3.14"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install "maturin>=1.9.4,<2" pytest
+      - run: maturin build --release --out ../../wheels
+        working-directory: crates/python
+      - run: python -m pip install --no-index --find-links wheels openklic
+      - run: python -m pytest crates/python/tests
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: wasm-bindgen CLI, at the version crates/wasm pins
+        run: |
+          v=$(sed -n 's/^wasm-bindgen = "=\(.*\)"/\1/p' crates/wasm/Cargo.toml)
+          cargo install wasm-bindgen-cli --version "$v" --locked
+      - name: clang for SQLite in WebAssembly
+        run: |
+          echo "CC_wasm32_unknown_unknown=clang" >> "$GITHUB_ENV"
+          echo "AR_wasm32_unknown_unknown=$(ls /usr/bin/llvm-ar* | sort -V | tail -1)" >> "$GITHUB_ENV"
+      - run: bash tools/build-web.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright, outside the repository
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.62
+          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+      - run: node tools/web-check.mjs
+        env:
+          OPENKLIC_PLAYWRIGHT: ${{ runner.temp }}/pw/node_modules
+          OPENKLIC_WEB_OUT: ${{ runner.temp }}/web-check
+      # Leveringen made to go wrong (synthetic), and a WebGL context lost on purpose: the page
+      # must say what its map lacks. No levering is given, so no engine JSON is needed.
+      - name: The page with leveringen that lack things
+        run: |
+          python3 tools/verify/make_crafted.py "$RUNNER_TEMP/crafted"
+          node tools/web-validate.mjs "$RUNNER_TEMP/crafted" "$RUNNER_TEMP/crafted"
+        env:
+          OPENKLIC_PLAYWRIGHT: ${{ runner.temp }}/pw/node_modules
+          OPENKLIC_WEB_OUT: ${{ runner.temp }}/web-check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-check-screenshots
+          path: ${{ runner.temp }}/web-check
+      # The page just checked, for the deploy below.
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push'
+        with:
+          path: dist/site
+
+  # GitHub Pages, with the workflow's own token: no secret that expires.
+  pages:
+    if: github.event_name == 'push'
+    needs: [rust, licences, web]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

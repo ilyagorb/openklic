@@ -1,0 +1,19 @@
+# Text is stored with LF everywhere so diffs and hashes agree across Windows, Linux and macOS.
+* text=auto eol=lf
+
+# Windows scripts need CRLF to run under cmd.exe.
+*.bat eol=crlf
+*.cmd eol=crlf
+
+# Binary formats: never normalise.
+*.png binary
+*.gif binary
+*.jpg binary
+*.ico binary
+*.wasm binary
+*.sqlite binary
+*.gpkg binary
+*.zip binary
+*.pdf binary
+*.ttf binary
+*.woff2 binary

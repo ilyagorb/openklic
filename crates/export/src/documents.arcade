@@ -1,0 +1,61 @@
+// The documents of the object under the pop-up, in the three groups the OpenKLIC page shows:
+// those that name it, those on its net, and the rest of its netbeheerder's. Read from the table
+// documenten of the GeoPackage this layer draws from; `{NET}` is the layer's net column, or
+// null for a layer without one. Written into the layer file by lyrx.rs.
+
+function esc(s) {
+  return Replace(Replace(Replace(Text(s), "&", "&amp;"), "<", "&lt;"), ">", "&gt;");
+}
+
+var lev = $feature.levering;
+var id = $feature.gml_id;
+var nb = $feature.netbeheerder;
+var net = {NET};
+var docs = OrderBy(Filter(
+  FeatureSetByName($datastore, "documenten",
+    ["levering", "netbeheerder", "net", "objecten", "omschrijving",
+     "bestand", "bestandsnaam", "pad", "in_levering"], false),
+  "levering = @lev"), "bestandsnaam");
+
+var groups = [[], [], []];
+for (var d in docs) {
+  var g = -1;
+  if (!IsEmpty(d.objecten) && !IsEmpty(id) && IndexOf(Split(d.objecten, ", "), id) >= 0) {
+    g = 0;
+  } else if (!IsEmpty(net) && d.net == net) {
+    g = 1;
+  } else if (!IsEmpty(nb) && d.netbeheerder == nb) {
+    g = 2;
+  }
+  if (g >= 0) {
+    // What the pop-up says of it: its description, else its file's name in this download (from
+    // which the organised layout takes Kadaster's prefix), else as the levering names it.
+    var name = d.bestandsnaam;
+    if (!IsEmpty(d.pad)) {
+      var parts = Split(d.pad, "/");
+      name = parts[Count(parts) - 1];
+    }
+    var title = IIf(IsEmpty(d.omschrijving), name, d.omschrijving);
+    var where = "";
+    if (d.in_levering == "nee") {
+      where = "Niet in de levering: de levering noemt dit document, maar bevat het niet.";
+    } else if (!IsEmpty(d.pad)) {
+      where = Replace(d.pad, "/", "\\");
+    } else {
+      where = "In de zip van de levering: " + Replace(d.bestand, "/", "\\");
+    }
+    Push(groups[g], "<li><b>" + esc(title) + "</b><br/><small>" + esc(where) + "</small></li>");
+  }
+}
+
+var headings = ["Bij dit object", "Geleverd bij dit net", "Van deze netbeheerder"];
+var html = "";
+for (var i in groups) {
+  if (Count(groups[i]) > 0) {
+    html += "<p><b>" + headings[i] + "</b></p><ul>" + Concatenate(groups[i], "") + "</ul>";
+  }
+}
+if (html == "") {
+  html = "<p>Geen documenten bij dit object.</p>";
+}
+return { type: "text", text: "<h3>Documenten</h3>" + html };

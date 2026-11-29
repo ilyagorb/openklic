@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A synthetic leveringsinformatie in the IMKL 1.5 shape (made-up values), for the reading crate's
+     tests: its Locatie is the polygon IMKL 1.5 writes without gml:Polygon. -->
+<lev:LeveringsInformatie xmlns:lev="http://www.kadaster.nl/schemas/klic/leveringinformatie/20130101"
+    xmlns:gml="http://www.opengis.net/gml">
+  <lev:Version>1.5</lev:Version>
+  <lev:Klicnummer>99S0000001</lev:Klicnummer>
+  <lev:Meldingsoort>Graafmelding</lev:Meldingsoort>
+  <lev:DatumTijdAangevraagd>2026-01-01T12:00:00</lev:DatumTijdAangevraagd>
+  <lev:Locatie srsName="epsg:28992" srsDimension="2">
+    <gml:exterior>
+      <gml:LinearRing>
+        <gml:posList>120000 487000 120400 487000 120400 487300 120000 487000</gml:posList>
+      </gml:LinearRing>
+    </gml:exterior>
+  </lev:Locatie>
+  <lev:NetbeheerderLeveringen>
+    <lev:NetbeheerderLevering>
+      <lev:Bedrijfsnaam>Netbeheerder Voorbeeld</lev:Bedrijfsnaam>
+      <lev:Thema>laagspanning</lev:Thema>
+    </lev:NetbeheerderLevering>
+  </lev:NetbeheerderLeveringen>
+</lev:LeveringsInformatie>

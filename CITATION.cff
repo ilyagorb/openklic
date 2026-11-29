@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use OpenKLIC, please cite it as below."
+title: "OpenKLIC"
+type: software
+authors:
+  - family-names: Gorbunov
+    given-names: Ilya
+    affiliation: University of Twente
+license: MIT
+repository-code: "https://github.com/ilyagorb/openklic"
+url: "https://ilyagorb.github.io/openklic/"
+keywords: [KLIC, IMKL, Kadaster, WIBON, GIS, GeoPackage, kabels en leidingen]

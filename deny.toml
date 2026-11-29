@@ -1,0 +1,41 @@
+# cargo-deny policy: `cargo deny check` from the repository root.
+#
+# OpenKLIC is MIT, so every dependency must allow distribution under MIT. Never GPL or LGPL.
+# Anything not listed below is refused until it is added here on purpose.
+
+[graph]
+all-features = false
+
+[advisories]
+# RustSec advisories. An ignored advisory needs a comment saying why.
+ignore = []
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "CC0-1.0",
+    "BSL-1.0",
+    "Unlicense",
+]
+
+[licenses.private]
+# Our own crates are unpublished (publish = false) and carry MIT from the workspace.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

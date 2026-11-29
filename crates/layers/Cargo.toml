@@ -1,0 +1,15 @@
+[package]
+name = "openklic-layers"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+description = "Turns a KLIC levering's IMKL records into what a map draws: features with their geometry, thema, owner, status and label, and the netbeheerders and the melding."
+
+[dependencies]
+openklic-imkl = { path = "../imkl" }
+
+[lints]
+workspace = true

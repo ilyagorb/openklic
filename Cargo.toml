@@ -1,0 +1,29 @@
+# OpenKLIC's Rust workspace: one engine, used by the web page, Python and Rust alike.
+#   crates/imkl     openklic-imkl, the reading crate: a levering in, IMKL records out
+#   crates/layers   openklic-layers: the records joined into what a map draws
+#   crates/python   openklic-python, the Python package `openklic` (PyO3/maturin)
+#   crates/export   openklic-export: leveringen as GeoPackage (QGIS, ArcGIS), GeoJSON and DXF
+#   crates/wasm     openklic-wasm, the engine for the web page (wasm-bindgen)
+
+[workspace]
+resolver = "3"
+members = ["crates/export", "crates/imkl", "crates/layers", "crates/python", "crates/wasm"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+authors = ["OpenKLIC contributors"]
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "deny"            # PyO3's macros compile under it too
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+# The wheel is shipped; a smaller, faster library is worth the longer build.
+lto = "thin"
+codegen-units = 1

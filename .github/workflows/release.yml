@@ -1,0 +1,99 @@
+# A published GitHub release: the Python wheels for every platform and the sdist, the built page
+# as a zip (so it can be redeployed without building), and the package published to PyPI. The
+# page itself is deployed by ci.yml on every push to main. No secret that expires: PyPI trusts
+# this workflow through OpenID Connect ("trusted publishing", set up once on pypi.org,
+# CONTRIBUTING.md).
+name: release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: x86_64 }
+          - { os: ubuntu-24.04, target: aarch64 }
+          - { os: windows-2025, target: x64 }
+          - { os: macos-15, target: universal2-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: build
+          args: --release --out dist
+          target: ${{ matrix.target }}
+          manylinux: auto
+          working-directory: crates/python
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}
+          path: crates/python/dist
+
+  sdist:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+          working-directory: crates/python
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: crates/python/dist
+
+  page:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - run: |
+          v=$(sed -n 's/^wasm-bindgen = "=\(.*\)"/\1/p' crates/wasm/Cargo.toml)
+          cargo install wasm-bindgen-cli --version "$v" --locked
+          echo "CC_wasm32_unknown_unknown=clang" >> "$GITHUB_ENV"
+          echo "AR_wasm32_unknown_unknown=$(ls /usr/bin/llvm-ar* | sort -V | tail -1)" >> "$GITHUB_ENV"
+      - run: bash tools/build-web.sh
+      - run: cd dist/site && zip -r "../openklic-page-${{ github.event.release.tag_name }}.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: page-zip
+          path: dist/openklic-page-*.zip
+
+  attach:
+    needs: [wheels, sdist, page]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - run: gh release upload "${{ github.event.release.tag_name }}" assets/* --repo "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  pypi:
+    needs: [wheels, sdist]
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: "{wheels-*,sdist}"
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
