@@ -82,6 +82,10 @@
 </header>
 
 <main id="welcome">
+  <!-- The welcome page's words are written here as well as in strings.js, which replaces them on
+       load: search engines and AI tools read this file without running it. Messages that only a
+       failure shows (the error dialog) are left empty here, so a reader of the file does not take
+       them for the page's state. tools/web-check.mjs fails when the two differ. -->
   <!-- The logo, played once by intro.js across the top quarter: a levering that turns into it. -->
   <section class="intro">
     <svg id="intro" class="intro-logo" role="img" aria-label="OpenKLIC" data-t-title="introReplay"></svg>
@@ -92,7 +96,7 @@
       <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M24 30V8m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28v8a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
       <div class="drop-text">
         <h2 data-t="dropTitle">Sleep uw KLIC-leveringen hierheen</h2>
-        <p class="hint" data-t="dropHint"></p>
+        <p class="hint" data-t="dropHint">De zip-bestanden van Kadaster. Meerdere tegelijk kan ook.</p>
       </div>
       <span class="or" data-t="dropOr">of</span>
       <button data-action="open" data-t="dropButton">Kies zip-bestanden</button>
@@ -101,23 +105,24 @@
 
   <section class="welcome-cards">
     <article class="welcome-card">
-      <h3 data-t="cardViewTitle"></h3>
-      <p data-t="cardViewText"></p>
+      <h3 data-t="cardViewTitle">Bekijken en exporteren</h3>
+      <p data-t="cardViewText">Bekijk uw KLIC-leveringen op de kaart en exporteer ze naar CAD- en GIS-formaten.</p>
     </article>
     <article class="welcome-card">
-      <h3 data-t="cardLocalTitle"></h3>
-      <p data-t="cardLocalText"></p>
+      <h3 data-t="cardLocalTitle">Alles op uw eigen computer</h3>
+      <p data-t="cardLocalText">Openen, bekijken en exporteren gebeurt in uw browser. Er wordt niets geüpload.</p>
     </article>
     <article class="welcome-card">
-      <h3 data-t="cardManyTitle"></h3>
-      <p data-t="cardManyText"></p>
+      <h3 data-t="cardManyTitle">Meerdere leveringen</h3>
+      <p data-t="cardManyText">Open meerdere leveringen tegelijk en exporteer ze samen of apart.</p>
     </article>
     <article class="welcome-card">
-      <h3 data-t="cardPythonTitle"></h3>
-      <p data-t="cardPythonText"></p>
+      <h3 data-t="cardPythonTitle">Python-pakket</h3>
+      <p data-t="cardPythonText">Dezelfde exports in uw eigen scripts.</p>
       <pre><code>pip install openklic</code></pre>
-      <!-- The only link to the repository on the page; its address is in strings.js. -->
-      <a id="repository-link" class="repository-link" rel="noopener noreferrer" data-t="pythonLink"></a>
+      <!-- The only link to the repository on the page; its address is in strings.js, and here
+           for readers that do not run the page. -->
+      <a id="repository-link" class="repository-link" href="https://github.com/ilyagorb/openklic" rel="noopener noreferrer" data-t="pythonLink">Documentatie op GitHub</a>
     </article>
   </section>
 
@@ -129,11 +134,11 @@
           <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="#fff" stroke="#d0d7de"/><circle cx="10" cy="19.6" r="5.4" fill="#ea580c"/><g fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M21.6 15.2 26.6 24" stroke="#c80000"/><path d="M19.2 17.2 26.2 8.4" stroke="#00ff00"/><path d="M18.8 8v16" stroke="#ffd750"/></g></svg>
           <span>Open<b>KLIC</b></span>
         </a>
-        <p data-t="footerTagline"></p>
+        <p data-t="footerTagline">KLIC-leveringen omzetten naar verschillende formaten. Zonder account, zonder upload.</p>
       </div>
       <div class="footer-notes">
-        <p data-t="footerLicence"></p>
-        <p data-t="footerNotKadaster"></p>
+        <p data-t="footerLicence">OpenKLIC is vrije software onder de MIT-licentie.</p>
+        <p data-t="footerNotKadaster">OpenKLIC is geen product van Kadaster.</p>
       </div>
     </div>
     <p class="footer-bottom">© 2026 Ilya Gorbunov, University of Twente</p>
@@ -214,9 +219,9 @@
 <dialog id="demo" class="demo" aria-labelledby="demo-title" tabindex="-1"></dialog>
 
 <dialog id="error">
-  <h2 id="error-title" data-t="errorTitle">Deze levering kan niet worden geopend</h2>
+  <h2 id="error-title" data-t="errorTitle"></h2>
   <ul id="error-list" class="error-list"></ul>
-  <details><summary data-t="errorDetail">Technische melding</summary><pre id="error-detail"></pre></details>
+  <details><summary data-t="errorDetail"></summary><pre id="error-detail"></pre></details>
   <button id="error-close" data-t="close">Sluiten</button>
 </dialog>
 </body>

@@ -6,7 +6,9 @@
 //     an expectation worked out here from the engine's JSON alone, which GDAL has checked
 //     (tools/verify): the same features in the same order, every position the same number.
 //  2. The crafted leveringen of tools/verify/make_crafted.py, wholly synthetic: an incomplete
-//     graafmelding whose map lacks things must say so on the map itself, name whom to call,
+//     graafmelding whose map lacks things must say so (the map what the levering lacks, the
+//     reading report what was not drawn, each object a link to it on the map, brought forward
+//     while hovered, as by its name and "Alleen dit object" in its panel), name whom to call,
 //     show a status it does not know as the levering gives it, follow no address that is not a
 //     web address, and warn of a mantelbuis whose heights were read as positions (Kadaster's
 //     rules, checked again).
@@ -162,8 +164,9 @@ if (zips.length) console.log(`${zips.length} leveringen: ${totalFeatures} featur
   const page = await open([join(craftedDir, "Levering_99G0000002_1.zip")]);
   await page.screenshot({ path: join(out, "incomplete.png") });
   const warnings = await text(page, "#map-warnings .map-warning");
-  must(warnings.length === 5 && /compleet/.test(warnings[0]) && /niet geleverd/.test(warnings[1]) && /^2 objecten/.test(warnings[2])
-    && /^Eén object staat mogelijk op een verkeerde plek/.test(warnings[3]) && /document ontbreekt/.test(warnings[4]),
+  // The objects not (wholly) drawn are in the reading report, not on the map.
+  must(warnings.length === 4 && /compleet/.test(warnings[0]) && /niet geleverd/.test(warnings[1])
+    && /^Eén object staat mogelijk op een verkeerde plek/.test(warnings[2]) && /document ontbreekt/.test(warnings[3]),
     `an incomplete levering: the map's warnings are ${JSON.stringify(warnings)}`);
   await page.click("#tab-netbeheerders");
   const rows = await text(page, "#panel-netbeheerders .drag-row");
@@ -334,7 +337,50 @@ if (zips.length) console.log(`${zips.length} leveringen: ${totalFeatures} featur
   must(/deel van de ligging ontbreekt/.test(panel.gasHogeDruk?.warn ?? ""), `the pipe drawn short of a link does not say so: ${JSON.stringify(panel.gasHogeDruk)}`);
   must(panel.gasHogeDruk?.chips.includes("in gebruik"), `a functional pipe is not "in gebruik": ${JSON.stringify(panel.gasHogeDruk)}`);
   must(panel.water?.chips.includes("verlaten") && !panel.water.chips.includes("in gebruik"), `a status the page does not know is not shown as it is: ${JSON.stringify(panel.water)}`);
-  console.log(`incomplete graafmelding: warnings ${JSON.stringify(warnings)}; panels ${JSON.stringify(panel)}`);
+  // The report's ⓘ says what the check is; its short pipe is a link to it on the map, brought
+  // forward while the pointer is on it. The levering's ⓘ in the list is in the warnings' colours.
+  await page.click("#tab-leveringen");
+  must(await page.locator("#panel-leveringen .drag-row .icon-button.has-findings").count() === 1, "the ⓘ of a levering with findings is not marked");
+  await page.click("#levering-detail .findings-head .icon-button");
+  must(await page.isVisible("#levering-detail .report-about"), "the report's ⓘ does not open what the check is");
+  const pipeLink = page.locator("#levering-detail .findings section").filter({ hasText: "deel van hun ligging" }).locator(".object-link").first();
+  // Across the link, over its name and its id: each a child element the pointer enters.
+  await pipeLink.scrollIntoViewIfNeeded();
+  const linkBox = await pipeLink.boundingBox();
+  await page.mouse.move(linkBox.x + 2, linkBox.y + linkBox.height / 2);
+  await page.mouse.move(linkBox.x + linkBox.width - 2, linkBox.y + linkBox.height / 2, { steps: 12 });
+  const lit = await page.evaluate(() => window.__map.focus);
+  await page.mouse.move(5, 5);
+  const unlit = await page.evaluate(() => window.__map.focus);
+  must(lit?.type === "feature" && unlit === null, `the pipe in the report is not brought forward while hovered: ${JSON.stringify({ lit, unlit })}`);
+  await pipeLink.click();
+  await page.waitForTimeout(400);
+  const shown = await page.evaluate(() => {
+    const m = window.__map, [i] = [...m.selection];
+    if (i == null) return null;
+    const b = m.boxOf(i);
+    const [sx, sy] = m.toScreen((b[0] + b[2]) / 2, (b[1] + b[3]) / 2);
+    return { index: i, n: m.selection.size, x: sx / m.w, y: sy / m.h, thema: m.data.layers[m.data.layer[i]].thema };
+  });
+  must(shown?.n === 1 && /gas/i.test(shown.thema) && Math.abs(shown.x - 0.5) < 0.2 && Math.abs(shown.y - 0.5) < 0.2,
+    `the short pipe's link in the report did not select it in the middle of the map: ${JSON.stringify(shown)}`);
+  must(await page.isVisible("#detail"), "the short pipe's link did not open its details");
+  await page.screenshot({ path: join(out, "incomplete-report-link.png") });
+  // Its panel: the name brings it forward while hovered; "Alleen dit object" keeps it there,
+  // past a hover elsewhere, until pressed again.
+  await page.hover("#detail .detail-head h2");
+  const byName = await page.evaluate(() => window.__map.focus?.index);
+  await page.click("#detail .detail-actions .toggle-button:has-text('Alleen dit object')");
+  await page.click("#tab-lagen");
+  await page.hover("#panel-lagen .drag-row");
+  await page.mouse.move(5, 5);
+  const kept = await page.evaluate(() => window.__map.focus);
+  await page.screenshot({ path: join(out, "incomplete-only-object.png") });
+  await page.click("#detail .detail-actions .toggle-button:has-text('Alleen dit object')");
+  const released = await page.evaluate(() => window.__map.focus);
+  must(byName === shown.index && kept?.type === "feature" && kept.index === shown.index && released === null,
+    `the object's name or "Alleen dit object" does not bring it forward: ${JSON.stringify({ byName, kept, released })}`);
+  console.log(`incomplete graafmelding: warnings ${JSON.stringify(warnings)}; panels ${JSON.stringify(panel)}; the report's link ${JSON.stringify(shown)}`);
   await page.close();
 }
 

@@ -133,6 +133,7 @@ let startBasemap = "brt";
 function show(result, first) {
   const o = result.overview;
   forgetFeatures();
+  pinned = -1;   // the features are numbered anew
   if (!o.leveringen.length) {
     state.o = null;
     map.clear();
@@ -434,10 +435,13 @@ function renderLeveringen() {
       rowName(m.klicnummer ? `${m.klicnummer}${m.leveringsvolgnummer && m.leveringsvolgnummer !== "1" ? ` (${m.leveringsvolgnummer})` : ""}` : state.names.get(l.id),
         m.adres ?? dateText(m.datumLevering) ?? ""),
       h("span", { class: "count" }, fmt(l.drawn)));
+    // In the map warnings' colours when the check found something in it.
+    const info = iconButton(found(l) ? T.leveringInfoFindings : T.leveringInfo, icon.info(), () => showLevering(l.id));
+    if (found(l)) info.classList.add("has-findings");
     list.append(dragRow({
       key: String(l.id), on: !state.sourceOff.has(l.id), label,
       extra: [
-        iconButton(T.leveringInfo, icon.info(), () => showLevering(l.id)),
+        info,
         iconButton(T.zoomToLevering, icon.target(), () => map.fit(l.focus ?? l.bounds)),
         iconButton(T.closeLevering, icon.close(), () => closeLevering(l.id)),
       ],
@@ -571,10 +575,39 @@ function renderLevering() {
   const mine = state.docs.filter((d) => d.levering === id);
   const missing = mine.filter((d) => !d.entry).length;
   const r = l.report;
-  const notKept = { ...r.attributesNotKept, ...r.elementsNotKept, ...r.textNotKept };
-  const clean = !r.issuesTotal && !r.doubtfulPositionsTotal && !r.unresolvedReferencesTotal && !Object.keys(notKept).length &&
-    !Object.keys(r.duplicateIds).length && !l.withoutLine.length && !l.partialLine.length &&
-    !Object.keys(r.rootElementsNotRead).length;
+  const notKept = { ...r.attributesNotKept, ...r.elementsNotKept, ...r.textNotKept, ...r.rootElementsNotRead };
+  // An object the report names: a link to it on the map when the map draws it.
+  const object = (cls, oid) => {
+    const name = [h("b", {}, className(cls)), " ", h("code", {}, oid ?? "")];
+    const at = oid == null ? undefined : l.located?.[oid];
+    return at == null ? name
+      : h("button", { class: "link object-link", title: T.reportShowOnMap, onclick: () => showOnMap(at),
+        onmouseenter: () => spotlight(at), onmouseleave: () => spotlight(-1) }, name);
+  };
+  const finding = (title, text, list, cls) => h("section", { class: cls }, h("h4", {}, title), text ? h("p", {}, text) : null, list);
+  const findings = [
+    r.issuesTotal ? finding(`${T.reportIssues} (${fmt(r.issuesTotal)})`, T.reportIssuesText,
+      h("ul", { class: "issues" }, r.issues.map((i) => h("li", {}, object(i.class, i.id), h("br"), i.message)))) : null,
+    // Of Kadaster's geometry rules, checked again by the engine, the page shows only the three
+    // that say an object may lie elsewhere. The others (no srsDimension, a ring's direction…)
+    // change nothing on the map; they stay in the records (docs/records.md).
+    r.doubtfulPositionsTotal ? finding(`${T.reportDoubtful} (${fmt(r.doubtfulPositionsTotal)})`, T.reportDoubtfulText,
+      h("ul", { class: "issues" }, r.doubtfulPositions.map((i) => h("li", {}, object(i.class, i.id), h("br"),
+        h("span", { class: "fine" }, i.message)))), "doubtful") : null,
+    r.unresolvedReferencesTotal ? finding(`${T.reportUnresolved} (${fmt(r.unresolvedReferencesTotal)})`, T.reportUnresolvedText,
+      h("ul", { class: "issues" }, r.unresolvedReferences.map((u) => h("li", {}, object(u.class, u.id), h("br"), `${u.property} → `, h("code", {}, u.href || '""'))))) : null,
+    l.withoutLine.length ? finding(`${T.reportWithoutLine} (${fmt(l.withoutLine.length)})`, T.reportWithoutLineText,
+      h("ul", { class: "issues" }, l.withoutLine.map((w) => h("li", {}, object(w.class, w.id))))) : null,
+    l.partialLine.length ? finding(`${T.reportPartialLine} (${fmt(l.partialLine.length)})`, T.reportPartialLineText,
+      h("ul", { class: "issues" }, l.partialLine.map((w) => h("li", {}, object(w.class, w.id))))) : null,
+    Object.keys(r.duplicateIds).length ? finding(T.reportDuplicates, null, countTable(r.duplicateIds)) : null,
+  ].filter(Boolean);
+  const about = h("div", { class: "report-about", hidden: true }, T.reportAbout.map((p) => h("p", {}, p)));
+  const aboutButton = iconButton(T.reportAboutTitle, icon.info(), () => {
+    about.hidden = !about.hidden;
+    aboutButton.setAttribute("aria-expanded", String(!about.hidden));
+  });
+  aboutButton.setAttribute("aria-expanded", "false");
   const base = m.klicnummer ? `${m.klicnummer}_${m.leveringsvolgnummer ?? 1}` : "levering";
   put(box,
     h("div", { class: "detail-head" },
@@ -593,50 +626,70 @@ function renderLevering() {
       } }, T.save)),
     // Open when the map lacks something of the levering: that is not for a reader to go looking for.
     h("details", { class: "report", open: notDrawn(l) > 0 || r.doubtfulPositionsTotal > 0 }, h("summary", {}, T.reportTitle),
-      clean ? h("p", { class: "ok" }, T.reportClean) : null,
-      h("dl", { class: "facts" },
-        h("dt", {}, T.reportVersion), h("dd", {}, r.imklVersion ?? "?"),
-        h("dt", {}, T.reportFeatures), h("dd", {}, fmt(l.features)),
-        h("dt", {}, T.reportDrawn), h("dd", {}, fmt(l.drawn))),
-      r.issuesTotal ? h("section", {}, h("h4", {}, `${T.reportIssues} (${fmt(r.issuesTotal)})`),
-        h("p", {}, T.reportIssuesText),
-        h("ul", { class: "issues" }, r.issues.map((i) => h("li", {}, h("b", {}, className(i.class)), " ", h("code", {}, i.id ?? ""), h("br"), i.message)))) : null,
-      // Of Kadaster's geometry rules, checked again by the engine, the page shows only the three
-      // that say an object may lie elsewhere. The others (no srsDimension, a ring's direction…)
-      // change nothing on the map; they stay in the records (docs/records.md).
-      r.doubtfulPositionsTotal ? h("section", { class: "doubtful" }, h("h4", {}, `${T.reportDoubtful} (${fmt(r.doubtfulPositionsTotal)})`),
-        h("p", {}, T.reportDoubtfulText),
-        h("ul", { class: "issues" }, r.doubtfulPositions.map((i) => h("li", {}, h("b", {}, className(i.class)), " ", h("code", {}, i.id ?? ""), h("br"),
-          h("span", { class: "fine" }, i.message))))) : null,
-      r.unresolvedReferencesTotal ? h("section", {}, h("h4", {}, `${T.reportUnresolved} (${fmt(r.unresolvedReferencesTotal)})`),
-        h("p", {}, T.reportUnresolvedText),
-        h("ul", { class: "issues" }, r.unresolvedReferences.map((u) => h("li", {}, h("b", {}, className(u.class)), " ", h("code", {}, u.id ?? ""), h("br"), `${u.property} → `, h("code", {}, u.href || '""'))))) : null,
-      l.withoutLine.length ? h("section", {}, h("h4", {}, `${T.reportWithoutLine} (${fmt(l.withoutLine.length)})`),
-        h("p", {}, T.reportWithoutLineText),
-        h("ul", { class: "issues" }, l.withoutLine.map((w) => h("li", {}, h("b", {}, className(w.class)), " ", h("code", {}, w.id ?? ""))))) : null,
-      l.partialLine.length ? h("section", {}, h("h4", {}, `${T.reportPartialLine} (${fmt(l.partialLine.length)})`),
-        h("p", {}, T.reportPartialLineText),
-        h("ul", { class: "issues" }, l.partialLine.map((w) => h("li", {}, h("b", {}, className(w.class)), " ", h("code", {}, w.id ?? ""))))) : null,
-      Object.keys(r.duplicateIds).length ? h("section", {}, h("h4", {}, T.reportDuplicates), countTable(r.duplicateIds)) : null,
-      Object.keys(notKept).length ? h("section", {}, h("h4", {}, T.reportNotKept), h("p", {}, T.reportNotKeptText), countTable(notKept)) : null,
-      r.notes.length ? h("section", {}, h("h4", {}, T.reportNotes), h("ul", {}, r.notes.map((n) => h("li", {}, n)))) : null,
-      h("section", {}, h("h4", {}, T.reportClasses), countTable(r.classCounts))));
+      h("section", { class: "findings" },
+        h("div", { class: "findings-head" }, h("h3", {}, found(l) ? T.reportFindingsCount(found(l)) : T.reportFindings), aboutButton),
+        about,
+        findings.length ? findings : h("p", { class: "ok" }, T.reportClean)),
+      h("section", {}, h("h3", {}, T.reportRead),
+        h("dl", { class: "facts" },
+          h("dt", {}, T.reportVersion), h("dd", {}, r.imklVersion ?? "?"),
+          h("dt", {}, T.reportFeatures), h("dd", {}, fmt(l.features)),
+          h("dt", {}, T.reportDrawn), h("dd", {}, fmt(l.drawn))),
+        Object.keys(notKept).length ? [h("h4", {}, T.reportNotKept), h("p", {}, T.reportNotKeptText), countTable(notKept)] : null,
+        r.notes.length ? [h("h4", {}, T.reportNotes), h("ul", {}, r.notes.map((n) => h("li", {}, n)))] : null,
+        h("h4", {}, T.reportClasses), countTable(r.classCounts))));
+}
+
+/** From the reading report: the object on the map. Its layer, netbeheerder and levering are
+ *  switched on if they were off; the map zooms to it and selects it. */
+function showOnMap(i) {
+  const d = map.data;
+  const layer = allLayers()[d.layer[i]];
+  if (!isLayerOn(layer)) {
+    setLayer(layer, true);
+    renderLayers();
+  }
+  const owner = involvedOwners().find((n) => n.i === d.owner[i]);
+  if (owner && state.ownerOff.has(owner.key)) {
+    setOwner(owner, true);
+    renderNetbeheerders();
+  }
+  const l = state.o.leveringen[d.source[i]];
+  if (state.sourceOff.has(l.id)) {
+    setSource(l.id, true);
+    refreshScope($("#panel-leveringen"), (key) => !state.sourceOff.has(Number(key)));
+  }
+  // A point's box has no size: at least a street's width around it.
+  const [x0, y0, x1, y1] = map.boxOf(i);
+  const rx = Math.max(x1 - x0, 40) / 2, ry = Math.max(y1 - y0, 40) / 2;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  map.fit([cx - rx, cy - ry, cx + rx, cy + ry], 0.15);
+  refreshZoomHints();
+  // On a phone the panel lies over the map: out of the way, so the object is seen.
+  if (matchMedia("(max-width: 760px)").matches) document.body.classList.add("sidebar-closed");
+  select(i);
 }
 
 // ── what the map lacks ───────────────────────────────────────────────────────
+
+/** How many things the check found in a levering: what its reading report lists first. */
+const found = (l) => l.report.issuesTotal + l.report.doubtfulPositionsTotal + l.report.unresolvedReferencesTotal +
+  l.withoutLine.length + l.partialLine.length + Object.keys(l.report.duplicateIds).length;
 
 /** How many objects of a levering are not on the map, or not wholly: those that could not be
  *  read, the cables without a line, and the cables drawn short of a part of theirs. */
 const notDrawn = (l) => l.report.issuesTotal + l.withoutLine.length + l.partialLine.length;
 
 /** On the map, for as long as it holds: a levering that is not complete, netbeheerders that have
- *  not delivered, objects that are not (wholly) drawn. A map that looks whole and is not is the
- *  one thing this page must never show, so these do not wait in a tab to be found. */
+ *  not delivered, objects that may lie elsewhere, documents that are missing. A map that looks
+ *  whole and is not is the one thing this page must never show, so these do not wait in a tab
+ *  to be found. Objects not (wholly) drawn are not among them: read on a map, that warning was
+ *  taken for a fault of the page. The levering's reading report lists them and opens by itself,
+ *  and a cable drawn short says so in its own panel. */
 function renderWarnings() {
   const ls = state.o.leveringen;
   const incomplete = ls.filter((l) => l.melding.compleet === false);
   const late = state.o.netbeheerders.filter((n) => n.nietGeleverd.length);
-  const lacking = ls.filter((l) => notDrawn(l) > 0);
   const doubtful = ls.filter((l) => l.report.doubtfulPositionsTotal > 0);
   const absent = state.docs.filter((d) => !d.entry);
   const line = (text, onclick) => h("button", { class: "map-warning", onclick }, text);
@@ -646,7 +699,6 @@ function renderWarnings() {
       document.body.classList.remove("sidebar-closed");
       showTab("netbeheerders");
     }) : null,
-    lacking.length ? line(T.warnNotDrawn(lacking.reduce((s, l) => s + notDrawn(l), 0)), () => showLevering(lacking[0].id)) : null,
     // Drawn, but where the levering cannot mean them (Kadaster's rules, checked again).
     doubtful.length ? line(T.warnDoubtful(doubtful.reduce((s, l) => s + l.report.doubtfulPositionsTotal, 0)), () => showLevering(doubtful[0].id)) : null,
     absent.length ? line(T.warnMissingDocs(absent.length), () => docs.open({ type: "all" }, absent[0].key)) : null,
@@ -745,10 +797,31 @@ function featureLabel(i) {
 
 /** Shows `list` as the selection; `current` (one of them) in full in the right-hand panel. */
 function setSelection(list, current = list.length === 1 ? list[0] : -1) {
+  // The pinned object goes with the selection it was pinned in.
+  if (pinned >= 0 && !list.includes(pinned)) pin(-1);
   state.selection = list;
   state.current = current;
   map.setSelection(list);
   renderSelection();
+}
+
+/** The object "Alleen dit object" keeps forward on the map, or -1. */
+let pinned = -1;
+
+/** Brings something forward on the map (`map.setFocus`); with nothing, the pinned object if
+ *  there is one, so that a row's hover ending does not let it go. */
+function setMapFocus(focus) {
+  map.setFocus(focus ?? (pinned >= 0 ? { type: "feature", index: pinned } : null));
+}
+
+/** One object forward on the map, the rest dimmed, while its name is under the pointer; -1 ends it. */
+function spotlight(i) {
+  setMapFocus(i >= 0 ? { type: "feature", index: i } : null);
+}
+
+function pin(i) {
+  pinned = i;
+  setMapFocus(null);
 }
 
 /** Clears the selection with -1 (what the double click, Esc and the panel's × do); else selects
@@ -1026,11 +1099,18 @@ async function renderSelection() {
     h("ul", { class: "sel-list" }, items.filter(() => shown++ < MAX).map((i) => h("li", {},
       h("button", {
         class: "sel-item",
-        onmouseenter: () => map.setHover(i),
-        onmouseleave: () => map.setHover(-1),
+        onmouseenter: () => {
+          map.setHover(i);
+          spotlight(i);
+        },
+        onmouseleave: () => {
+          map.setHover(-1);
+          spotlight(-1);
+        },
         onclick: () => {
           state.current = i;
           map.setHover(-1);
+          spotlight(-1);
           renderSelection();
         },
       }, swatch(layerColor(d.layers[d.layer[i]]), "dot"), h("span", {}, featureLabel(i))))))));
@@ -1152,7 +1232,7 @@ function renderDetail(f, inSelection) {
       renderSelection();
     } }, `← ${T.selectionBack(state.selection.length)}`) : null,
     h("div", { class: "detail-head" },
-      h("h2", {}, className(f.class)),
+      h("h2", { class: "spot-name", onmouseenter: () => spotlight(f.index), onmouseleave: () => spotlight(-1) }, className(f.class)),
       h("div", { class: "chips" },
         f.thema ? h("span", { class: "chip" }, swatch(themaColor(f.thema), "dot"), themaName(f.thema)) : null,
         // Coloured as the map draws it only for a status the page knows.
@@ -1172,7 +1252,12 @@ function renderDetail(f, inSelection) {
           [T.hideLayer, () => layerAction(f.index, false)]]),
         nb ? undoablePair(ownerState, restoreOwners, [
           [T.onlyOwner, () => ownerAction(f.index, true)],
-          [T.hideOwner, () => ownerAction(f.index, false)]]) : null)),
+          [T.hideOwner, () => ownerAction(f.index, false)]]) : null,
+        h("button", { class: "tool-button toggle-button", title: T.onlyObjectTitle, "aria-pressed": String(pinned === f.index),
+          onclick: (e) => {
+            pin(pinned === f.index ? -1 : f.index);
+            e.currentTarget.setAttribute("aria-pressed", String(pinned === f.index));
+          } }, T.onlyObject))),
     // A line drawn short of a part the levering does not hold: said where the line is read.
     f.missingLinks.length ? h("p", { class: "warn" }, T.partialLineWarning(f.missingLinks.length)) : null,
     f.doubtful.length ? h("p", { class: "warn doubtful-warning" }, T.doubtfulWarning) : null,
@@ -1274,14 +1359,23 @@ function wire() {
   document.addEventListener("click", closeMenus);
   $("#measure-button").addEventListener("click", () => setMeasuring(map.mode !== "measure"));
   // A row of a panel under the pointer brings its layers, netbeheerder or levering forward on
-  // the map; not while a drag over the rows switches them, and not for a finger.
+  // the map; not while a drag over the rows switches them, and not for a finger. Only when the
+  // row under the pointer changes: elsewhere in the panel (a levering's reading report) an
+  // object the pointer is on is brought forward by its own link, which a pointerover on every
+  // child element would otherwise undo at once.
   const focusOnHover = (panel, focusOf, rows = ".drag-row, .layer-group > summary") => {
+    let last;
     panel.addEventListener("pointerover", (e) => {
       if (e.buttons || e.pointerType === "touch" || !state.o) return;
       const row = e.target.closest(rows);
-      map.setFocus(row ? focusOf(row) : null);
+      if (row === last) return;
+      last = row;
+      setMapFocus(row ? focusOf(row) : null);
     });
-    panel.addEventListener("pointerleave", () => map.setFocus(null));
+    panel.addEventListener("pointerleave", () => {
+      last = undefined;
+      setMapFocus(null);
+    });
   };
   focusOnHover($("#panel-lagen"), (row) => {
     const layers = state.o.layers;
@@ -1321,7 +1415,7 @@ function wire() {
     else if (MENUS.some(([, m]) => !$(m).hidden)) {
       closeMenus();
       // A hidden menu sends no pointerleave: a row's focus would outlive it.
-      map.setFocus(null);
+      setMapFocus(null);
     }
     else if (map.mode === "measure") {
       if (map.measure.points.length) map.setMode("measure");

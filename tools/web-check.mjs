@@ -7,7 +7,8 @@
 // and the right button), works the side panel's tabs (dragging over layer rows, a right-click on a row and on a group, a group's box, a
 // row under the pointer, a levering's details, closing one), takes every download from the menu
 // and a GeoPackage in PMKL's look, and switches the maps on. It fails
-// on a console error, on a request from the welcome page, on a request that leaves the site for
+// on a console error, on words index.html writes that strings.js does not, on a request from the
+// welcome page, on a request that leaves the site for
 // anyone but PDOK's tiles, on a
 // levering the page cannot show, or on a download that is not what it says or not named for the
 // day it is made (`KLIC_<date>`, the files in it too, apart each levering's by its
@@ -27,6 +28,7 @@ import { createRequire } from "node:module";
 import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { readZip } from "./zip-read.mjs";
 
 const root = resolve(new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), "dist", "site");
@@ -117,6 +119,17 @@ await page.screenshot({ path: join(out, "welcome.png"), fullPage: true });
   await page.setViewportSize({ width: 1440, height: 900 });
 }
 if (outside.length) problems.push(`the welcome page asked ${outside.length} requests outside the site: ${outside.slice(0, 3).join(", ")}`);
+{
+  // The words written in index.html for readers that do not run the page are strings.js's words,
+  // and the error dialog's title is not among them.
+  const { T } = await import(pathToFileURL(join(root, "js", "strings.js")).href);
+  const html = readFileSync(join(root, "index.html"), "utf8");
+  for (const [, key, text] of html.matchAll(/data-t="([\w.]+)"[^>]*>([^<]*)</g)) {
+    const want = key.split(".").reduce((o, k) => o?.[k], T);
+    if (text.trim() && text !== want) problems.push(`index.html writes "${text}" for ${key}; strings.js says "${want}"`);
+  }
+  if (!/id="error-title"[^>]*><\//.test(html)) problems.push("index.html writes a title in the error dialog");
+}
 await page.goto(site);
 
 /** Where a feature of `kind` drawn now lies on the map, away from its edges: the middle of a

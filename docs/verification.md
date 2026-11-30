@@ -88,7 +88,7 @@ reader and never makes it hang.
 `tools/web-validate.mjs` opens leveringen in the built page and compares every feature and every
 position on its map with the engine's JSON. It then opens the crafted leveringen and checks what
 the page says about them: the warnings on the map, the netbeheerder that has not delivered,
-whom to call, a pipe drawn short of a missing link, the documents in the right groups, a missing
+whom to call, a pipe drawn short of a missing link (in the reading report, a link to it on the map that brings it forward while hovered, as its name and "Alleen dit object" in its panel do), the documents in the right groups, a missing
 file named in the download's note, the phone numbers as the levering writes them. It also
 loses the WebGL context on purpose, and the Canvas must draw the network until it is back.
 

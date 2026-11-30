@@ -162,6 +162,48 @@ impl Session {
         })
     }
 
+    /// Where the objects the reading report names are on the map: `{gml:id: feature index}`,
+    /// the index over all open leveringen (this one's begin at `offset`). An id is found as a
+    /// drawn feature's own, else as a UtilityLink a drawn cable runs along; ids the map does not
+    /// draw are left out.
+    fn located(&self, offset: usize) -> Json {
+        let mut at: HashMap<&str, usize> = HashMap::new();
+        for (j, f) in self.map.features.iter().enumerate() {
+            if let Some(id) = self.lev.features[f.feature].id.as_deref() {
+                at.entry(id).or_insert(offset + j);
+            }
+        }
+        for (j, f) in self.map.features.iter().enumerate() {
+            for href in self.lev.features[f.feature]
+                .all("link")
+                .filter_map(|p| p.href())
+            {
+                at.entry(href).or_insert(offset + j);
+            }
+        }
+        let r = &self.lev.report;
+        let own = |i: &usize| self.lev.features[*i].id.as_deref();
+        let named = r
+            .issues
+            .iter()
+            .chain(&r.doubtful_positions)
+            .filter_map(|i| i.id.as_deref())
+            .chain(
+                r.unresolved_references
+                    .iter()
+                    .filter_map(|u| u.id.as_deref()),
+            )
+            .chain(self.map.partial_line.iter().filter_map(own))
+            .chain(self.map.without_line.iter().filter_map(own));
+        let mut out = serde_json::Map::new();
+        for id in named {
+            if let Some(i) = at.get(id) {
+                out.insert(id.to_string(), json!(i));
+            }
+        }
+        Json::Object(out)
+    }
+
     /// Kadaster's background map in the levering (`GB_*.png`, named by the
     /// GebiedsinformatieLevering's `kaartreferentie`) and where it lies. The GML gives no
     /// georeference for it, but in every levering of the corpus the image covers the GML's
@@ -620,6 +662,7 @@ impl Workspace {
                 let (documents, nets) = s.documents(c.offsets[k], &c.owner_maps[k]);
                 o["documents"] = documents;
                 o["nets"] = nets;
+                o["located"] = s.located(c.offsets[k]);
                 o
             })
             .collect();
@@ -1046,13 +1089,18 @@ mod tests {
     use super::*;
 
     fn synthetic_zip(volgnummer: &str) -> Vec<u8> {
+        synthetic_zip_edited(volgnummer, |g| g)
+    }
+
+    /// The synthetic levering, its GML changed by `edit` first.
+    fn synthetic_zip_edited(volgnummer: &str, edit: impl Fn(String) -> String) -> Vec<u8> {
         use std::io::Write;
         let gml = std::fs::read_to_string(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../imkl/tests/data/99S0000001_1/GI_gebiedsinformatielevering_99S0000001_1_V2.xml"
         ))
         .expect("the synthetic levering");
-        let gml = gml.replace(
+        let gml = edit(gml).replace(
             "<imkl:leveringsvolgnummer>1</imkl:leveringsvolgnummer>",
             &format!("<imkl:leveringsvolgnummer>{volgnummer}</imkl:leveringsvolgnummer>"),
         );
@@ -1121,6 +1169,35 @@ mod tests {
             &ws.geopackage(vec![], None, true).unwrap()[..15],
             b"SQLite format 3"
         );
+    }
+
+    #[test]
+    fn the_report_s_objects_are_located_on_the_map() {
+        // The second levering's cable names a link that is not there: drawn short, and found
+        // at its index over both leveringen, past the first one's features.
+        let mut ws = Workspace::new();
+        ws.add(synthetic_zip("1")).unwrap();
+        ws.add(synthetic_zip_edited("2", |g| {
+            g.replace("xlink:href=\"nl.imkl-KL9999.ul2\"", "xlink:href=\"weg2\"")
+        }))
+        .unwrap();
+        ws.combine();
+        let o: Json = serde_json::from_str(&ws.overview()).unwrap();
+        // The first one's Overig holds an arc, which is not read; what else it holds is drawn.
+        let first = &o["leveringen"][0];
+        let overig = first["report"]["issues"][0]["id"].as_str().unwrap();
+        let at = first["located"][overig].as_u64().unwrap() as u32;
+        let f: Json = serde_json::from_str(&ws.feature(at)).unwrap();
+        assert_eq!(f["id"], overig);
+        assert_eq!(f["levering"], 0);
+        let second = &o["leveringen"][1];
+        let cable = second["partialLine"][0]["id"].as_str().unwrap();
+        let at = second["located"][cable]
+            .as_u64()
+            .expect("the short cable is drawn") as u32;
+        let f: Json = serde_json::from_str(&ws.feature(at)).unwrap();
+        assert_eq!(f["id"], cable);
+        assert_eq!(f["levering"], 1);
     }
 
     #[test]

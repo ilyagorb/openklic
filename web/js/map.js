@@ -108,7 +108,8 @@ export class MapView {
     this.selRuns = [];
     this.hovered = -1;
     this.hoverRuns = [];
-    this.focus = null;          // {type: "layer" | "owner" | "source", index}
+    this.focus = null;          // {type: "layer" | "owner" | "source" | "feature", index}
+    this.focusRuns = [];
     this.mode = "select";       // or "measure"
     this.measure = { points: [], cursor: null, done: false };
     this.basemap = null;
@@ -182,6 +183,7 @@ export class MapView {
     this.hovered = -1;
     this.hoverRuns = [];
     this.focus = null;
+    this.focusRuns = [];
     this.redraw();
   }
 
@@ -220,6 +222,7 @@ export class MapView {
     console.warn("WebGL2 context lost, drawing with Canvas 2D until it is back");
     this.selRuns = [];
     this.hoverRuns = [];
+    this.focusRuns = [];
     if (this.data) this.data.overlayOrder = this.overlayOrderOf();
     this.overlayView = null;
     this.redraw();
@@ -233,6 +236,7 @@ export class MapView {
       this.data.overlayOrder = this.overlayOrderOf();
       this.selRuns = this.highlightRuns("selection", [...this.selection]);
       this.hoverRuns = this.highlightRuns("hover", this.hovered >= 0 ? [this.hovered] : []);
+      this.focusRuns = this.highlightRuns("focus", this.focus?.type === "feature" ? [this.focus.index] : []);
     }
     this.overlayView = null;
     this.redraw();
@@ -317,18 +321,20 @@ export class MapView {
     this.redraw();
   }
 
-  /** Brings layers, a netbeheerder or a levering forward by dimming the rest:
-   *  `{type: "layer", indices}`, `{type: "owner" | "source", index}`, or null for none. */
+  /** Brings layers, a netbeheerder, a levering or one feature forward by dimming the rest:
+   *  `{type: "layer", indices}`, `{type: "owner" | "source" | "feature", index}`, or null for none. */
   setFocus(focus) {
     const key = (f) => (f ? `${f.type}|${f.type === "layer" ? f.indices.join(",") : f.index}` : "");
     if (key(this.focus) === key(focus)) return;
     this.focus = focus && focus.type === "layer" ? { ...focus, layers: new Set(focus.indices) } : focus;
+    // On the GPU a feature brought forward is drawn again over its dimmed run, as the selection is.
+    this.focusRuns = this.highlightRuns("focus", focus?.type === "feature" ? [focus.index] : []);
     this.redraw();
   }
 
-  /** Whether a layer is dimmed by a layer focus. */
+  /** Whether a layer is dimmed by a layer focus, or by one feature brought forward (all are). */
   layerDimmed(layer) {
-    return this.focus?.type === "layer" && !this.focus.layers.has(layer);
+    return (this.focus?.type === "layer" && !this.focus.layers.has(layer)) || this.focus?.type === "feature";
   }
 
   /** The selected features (indices). They are drawn with a casing on top. */
@@ -378,6 +384,7 @@ export class MapView {
     const fo = this.focus, d = this.data;
     if (!fo) return 1;
     const on = fo.type === "layer" ? fo.layers.has(d.layer[f])
+      : fo.type === "feature" ? f === fo.index
       : fo.type === "owner" ? d.owner[f] === fo.index : d.source[f] === fo.index;
     return on ? 1 : DIMMED;
   }
@@ -531,8 +538,8 @@ export class MapView {
       if (s.rings) gl.stroke(run.rings[0], run.rings[1], s.rings.color, s.rings.width, s.rings.dash, o);
       for (const l of s.lines) gl.stroke(run.lines[0], run.lines[1], l.color, l.width, l.dash, o);
     }
-    // The selection, then the hovered feature, over everything: a black casing with the feature's own colour on it, heavier for the hovered one.
-    for (const [set, runs, casing, width] of [["selection", this.selRuns, 6, 3], ["hover", this.hoverRuns, 8, 4]]) {
+    // The feature brought forward, the selection, then the hovered feature, over everything: a black casing with the feature's own colour on it, heavier for the hovered one.
+    for (const [set, runs, casing, width] of [["focus", this.focusRuns, 6, 3], ["selection", this.selRuns, 6, 3], ["hover", this.hoverRuns, 8, 4]]) {
       for (const run of runs) {
         const layer = d.layers[run.layer];
         // A hidden layer takes its selection with it, as a hidden netbeheerder or levering does
@@ -589,6 +596,7 @@ export class MapView {
     }
     // Without the GPU the selection and the hovered feature are drawn here, as on the GPU.
     if (!this.drawsGl) {
+      if (this.focus?.type === "feature" && this.shown(this.focus.index, level)) this.casing(ctx, this.focus.index, 6, 3);
       for (const f of this.selection) if (this.shown(f, level)) this.casing(ctx, f, 6, 3);
       if (this.hovered >= 0 && this.shown(this.hovered, level)) this.casing(ctx, this.hovered, 8, 4);
     }

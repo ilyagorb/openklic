@@ -11,8 +11,8 @@
 // rule Canvas fills with, so no polygon is ever triangulated. Positions are metres from an origin
 // in the middle of the data, as 32-bit floats: a few millimetres at 20 km, far below a pixel.
 //
-// Besides the leveringen (`main`), two small sets are uploaded when they change: the selection
-// and the object under the pointer, drawn on top with a casing. A netbeheerder or a levering can
+// Besides the leveringen (`main`), three small sets are uploaded when they change: the object
+// brought forward, the selection and the object under the pointer, drawn on top with a casing. A netbeheerder or a levering can
 // be brought forward by dimming the rest (`focus`), and a whole run by `dim`.
 
 const SEGMENT_FLOATS = 7;   // ax, ay, bx, by, distance from the part's start, owner, source
@@ -224,7 +224,7 @@ export class GlLayer {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.corner);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, -1, 0, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
     this.sets = {};
-    for (const name of ["main", "selection", "hover"]) {
+    for (const name of ["main", "focus", "selection", "hover"]) {
       this.sets[name] = { segments: gl.createBuffer(), vertices: gl.createBuffer() };
     }
     this.hiddenTex = gl.createTexture();
@@ -249,6 +249,7 @@ export class GlLayer {
     const gl = this.gl;
     this.origin = origin;
     this.upload("main", segments, vertices);
+    this.upload("focus", new Float32Array(0), new Float32Array(0));
     this.upload("selection", new Float32Array(0), new Float32Array(0));
     this.upload("hover", new Float32Array(0), new Float32Array(0));
     // Which netbeheerders (row 0, index 0 for none) and leveringen (row 1) are hidden.

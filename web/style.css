@@ -330,6 +330,21 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink
 .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .report { margin-top: 1.2rem; border-top: 1px solid var(--line-soft); padding-top: 0.6rem; }
 .report > summary { cursor: pointer; font-weight: 600; color: var(--ink-soft); font-size: 0.88rem; }
+/* A levering the check found something in: its ⓘ in the list, in the map warnings' colours. */
+.icon-button.has-findings, .drag-row.chosen .icon-button.has-findings { color: var(--warn); background: var(--warn-soft); }
+.icon-button.has-findings:hover { background: #fde68a; color: var(--warn); }
+/* What the check found: a heading with its ⓘ, the explanation it opens, then each kind found. */
+.findings-head { display: flex; align-items: center; gap: 0.3rem; margin: 1.1rem 0 0.3rem; }
+.levering-detail .findings-head h3 { margin: 0; }
+.findings-head .icon-button[aria-expanded="true"] { color: var(--primary-hover); }
+.report-about { background: var(--page); border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 0.5rem 0.75rem; font-size: 0.84rem; }
+.report-about p { margin: 0.3rem 0; }
+.findings section > p { font-size: 0.84rem; color: var(--ink-soft); margin: 0 0 0.3rem; }
+button.link.object-link {
+  padding: 0; text-align: left; font-weight: 400; color: var(--ink); text-decoration-color: var(--ink-faint);
+  border-radius: 4px; transition: background 0.12s, color 0.12s;
+}
+button.link.object-link:hover { color: var(--primary-hover); text-decoration-color: currentColor; background: var(--line-soft); }
 
 /* the Leveringen tab: a levering's details below the list */
 /* Scrolled to from a levering's ⓘ: its heading stops below the panel's sticky buttons. */
@@ -517,6 +532,13 @@ dialog.demo .segmented { align-self: flex-start; min-width: 260px; }
 .detail-close:hover { background: var(--page); color: var(--ink); border: none; }
 .detail-head h2 { font-size: 1.15rem; margin-bottom: 0.3rem; }
 .detail .detail-head h2 { padding-right: 2rem; }
+/* The object's name brings it forward on the map while the pointer is on it: only the name. */
+.detail-head h2.spot-name {
+  width: fit-content; max-width: 100%; box-sizing: border-box; margin-left: -0.35rem;
+  padding: 0.1rem 0.35rem; border-radius: 6px; transition: background 0.12s, color 0.12s;
+}
+.detail .detail-head h2.spot-name { padding-right: 0.35rem; margin-right: 2rem; }
+.detail-head h2.spot-name:hover { background: var(--line-soft); color: var(--primary-hover); }
 .detail-id { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.4rem; font-size: 0.8rem; margin-top: 0.2rem; }
 .detail-id code { color: var(--ink-soft); overflow-wrap: anywhere; }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.55rem; }

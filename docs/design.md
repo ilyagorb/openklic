@@ -57,8 +57,11 @@ See [coordinates.md](coordinates.md).
 
 Nothing the levering says is dropped silently. What the engine does not understand (an IMKL
 version, an element, a code) is kept as it is written, or listed and counted in the reading
-report. Unknown depth is empty, never zero. What the map cannot show (a cable without a position,
-an incomplete levering, a netbeheerder that has not delivered) is said on the map.
+report. Unknown depth is empty, never zero. What the levering lacks (an incomplete levering, a
+netbeheerder that has not delivered, a missing document, an object that may lie elsewhere) is said
+on the map. Objects not drawn, or drawn short, are listed in the levering's reading report, which
+then opens by itself, each a link to what the map shows of it; a warning on the map about them was
+taken for a fault of the page. A cable drawn short also says so in its own panel.
 
 The page shows a codelist value by its Dutch label, from lists bundled with it
 (`web/js/codelists.js`, made from Geonovum's register by `tools/codelists.mjs`), so nothing is

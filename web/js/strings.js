@@ -20,11 +20,11 @@ export const T = {
   cardManyTitle: "Meerdere leveringen",
   cardManyText: "Open meerdere leveringen tegelijk en exporteer ze samen of apart.",
   cardPythonTitle: "Python-pakket",
-  cardPythonText: "Dezelfde exports in uw eigen scripts, zonder browser.",
+  cardPythonText: "Dezelfde exports in uw eigen scripts.",
   pythonLink: "Documentatie op GitHub",
   repository: "https://github.com/ilyagorb/openklic",
 
-  footerTagline: "KLIC-leveringen omzetten. Zonder account, zonder upload.",
+  footerTagline: "KLIC-leveringen omzetten naar verschillende formaten. Zonder account, zonder upload.",
   introReplay: "Nog een keer",
   footerLicence: "OpenKLIC is vrije software onder de MIT-licentie.",
   footerNotKadaster: "OpenKLIC is geen product van Kadaster.",
@@ -70,6 +70,7 @@ export const T = {
   noThema: "zonder thema",
   closeLevering: "Levering sluiten",
   leveringInfo: "Gegevens van de levering",
+  leveringInfoFindings: "Gegevens van de levering: er is iets gevonden bij de controle",
   zoomToLevering: "Naar deze levering",
   leveringPick: "Klik op ⓘ bij een levering voor de melding, de bestanden en het leesverslag.",
 
@@ -105,8 +106,6 @@ export const T = {
     : n === 1 ? "Eén levering is nog niet compleet." : `${n} leveringen zijn nog niet compleet.`),
   warnNotDelivered: (n) => (n === 1 ? "Eén netbeheerder heeft nog niet geleverd: zijn net staat niet op de kaart."
     : `${n} netbeheerders hebben nog niet geleverd: hun netten staan niet op de kaart.`),
-  warnNotDrawn: (n) => (n === 1 ? "Eén object staat niet of niet helemaal op de kaart."
-    : `${n.toLocaleString("nl-NL")} objecten staan niet of niet helemaal op de kaart.`),
   warnDoubtful: (n) => (n === 1 ? "Eén object staat mogelijk op een verkeerde plek."
     : `${n.toLocaleString("nl-NL")} objecten staan mogelijk op een verkeerde plek.`),
 
@@ -190,22 +189,34 @@ export const T = {
   warnMissingDocs: (n) => (n === 1 ? "Eén document ontbreekt in de levering." : `${n} documenten ontbreken in de levering.`),
 
   recordsTitle: "Alle gegevens (JSON)",
-  recordsText: "Elk object van de levering met al zijn eigenschappen, voor wie er zelf mee verder wil.",
+  recordsText: "Elk object van de levering met al zijn eigenschappen.",
 
   reportTitle: "Leesverslag",
-  reportClean: "Alles in de levering is gelezen.",
+  // What the check found, first; then what was read. The check is OpenKLIC reading the levering
+  // against IMKL and Kadaster's rules: what it finds is in the levering, not a fault of the page.
+  reportFindings: "Gevonden bij de controle",
+  reportFindingsCount: (n) => `Gevonden bij de controle (${n.toLocaleString("nl-NL")})`,
+  reportAboutTitle: "Wat is deze controle?",
+  reportAbout: [
+    "Bij het openen controleert OpenKLIC de levering: kan elk object gelezen worden, heeft elke kabel en leiding een volledige ligging, bestaat alles waarnaar verwezen wordt, en liggen de coördinaten op een logische plek?",
+    "Wat hier staat, vond die controle in de levering zelf. Meestal wijkt de levering op dat punt af van de IMKL-standaard van Kadaster. OpenKLIC verbetert de levering niet en laat niets stilletjes weg: wat de controle vindt, meldt het hier.",
+    "Klik op een object om het op de kaart te zien. Twijfelt u over een object, vraag het dan na bij de netbeheerder.",
+  ],
+  reportClean: "Bij de controle is niets gevonden.",
+  reportShowOnMap: "Op de kaart tonen",
+  reportRead: "Wat er gelezen is",
   reportVersion: "IMKL-versie",
   reportFeatures: "Objecten",
   reportDrawn: "Op de kaart",
   reportClasses: "Objecten per soort",
-  reportIssues: "Niet leesbaar",
+  reportIssues: "Niet te lezen",
   reportUnresolved: "Verwijzingen naar ontbrekende objecten",
   reportUnresolvedText: "Deze objecten verwijzen naar iets wat niet in de levering staat.",
   reportWithoutLine: "Kabels en leidingen zonder ligging",
   reportWithoutLineText: "De levering geeft geen ligging voor deze kabels en leidingen, dus ze staan niet op de kaart.",
   reportPartialLine: "Kabels en leidingen met een deel van hun ligging",
   reportPartialLineText: "Een deel van de ligging van deze kabels en leidingen staat niet in de levering. Op de kaart zijn ze korter dan in werkelijkheid.",
-  reportIssuesText: "Deze objecten zijn niet of niet helemaal gelezen. Wat niet gelezen is, staat niet op de kaart.",
+  reportIssuesText: "Deze objecten konden niet of niet helemaal worden gelezen, meestal omdat ze afwijken van de IMKL-standaard. Wat niet gelezen is, staat niet op de kaart.",
   partialLineWarning: (n) => (n === 1 ? "Een deel van de ligging ontbreekt in de levering: deze lijn is korter getekend dan de kabel of leiding is."
     : `${n} delen van de ligging ontbreken in de levering: deze lijn is korter getekend dan de kabel of leiding is.`),
   reportDoubtful: "Mogelijk op een verkeerde plek",
@@ -314,6 +325,8 @@ export const T = {
   hideLayer: "Laag verbergen",
   onlyOwner: "Alleen deze netbeheerder",
   hideOwner: "Netbeheerder verbergen",
+  onlyObject: "Alleen dit object",
+  onlyObjectTitle: "Toont de rest van de kaart lichter, tot u nog eens klikt",
   hoverMore: "Alle eigenschappen tonen",
 
   // choosing and selecting on the map
