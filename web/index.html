@@ -8,8 +8,42 @@
      Frames only from blob: URLs: a PDF of the levering, shown in the documents viewer. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data: https://service.pdok.nl; connect-src 'self'; worker-src 'self'; frame-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>OpenKLIC: bekijk uw KLIC-levering</title>
-<meta name="description" content="Open de zip-bestanden van uw KLIC-melding: de kabels en leidingen op de kaart, de netbeheerders en hun contactgegevens, en downloads voor QGIS, ArcGIS en CAD. De gegevens blijven op uw computer.">
+<title>OpenKLIC</title>
+<!-- For search engines and link previews; none of it is shown on the page. The title stays short,
+     so the description and the structured data carry the words people search with. -->
+<meta name="description" content="Gratis KLIC converter en viewer: open uw KLIC-levering in de browser en zet hem om naar DXF, shapefile, GeoPackage, QGIS of ArcGIS. Zonder account, zonder upload.">
+<meta name="keywords" content="KLIC, KLIC converter, gratis KLIC converter, KLIC viewer, KLIC-levering, KLIC-melding, KLIC openen, KLIC naar DXF, KLIC naar shapefile, KLIC naar GeoPackage, KLIC QGIS, KLIC ArcGIS, KLIC AutoCAD, IMKL, IMKL viewer, kabels en leidingen, graafmelding, netbeheerder">
+<link rel="canonical" href="https://ilyagorb.github.io/openklic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OpenKLIC">
+<meta property="og:title" content="OpenKLIC: gratis KLIC converter en viewer">
+<meta property="og:description" content="Open uw KLIC-levering in de browser en zet hem om naar DXF, shapefile, GeoPackage, QGIS of ArcGIS. Zonder account, zonder upload.">
+<meta property="og:url" content="https://ilyagorb.github.io/openklic/">
+<meta property="og:locale" content="nl_NL">
+<!-- A data block, not a script: the Content-Security-Policy does not apply to it. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "OpenKLIC",
+  "alternateName": ["OpenKLIC KLIC converter", "OpenKLIC KLIC viewer"],
+  "url": "https://ilyagorb.github.io/openklic/",
+  "description": "Gratis KLIC converter en viewer: open uw KLIC-levering in de browser en zet hem om naar DXF, shapefile, GeoPackage, QGIS of ArcGIS. Zonder account, zonder upload.",
+  "inLanguage": "nl",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Webbrowser",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "license": "https://opensource.org/licenses/MIT",
+  "keywords": "KLIC converter, KLIC viewer, KLIC-levering, IMKL, DXF, shapefile, GeoPackage, QGIS, ArcGIS, AutoCAD",
+  "featureList": [
+    "KLIC-leveringen openen in de browser",
+    "Kabels en leidingen op de kaart",
+    "Netbeheerders en hun contactgegevens",
+    "Omzetten naar GeoPackage, QGIS-project, ArcGIS-laagbestand, shapefile, DXF en GeoJSON"
+  ]
+}
+</script>
 <meta name="theme-color" content="#ea580c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">

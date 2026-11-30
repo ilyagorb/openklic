@@ -36,6 +36,8 @@ cargo build --release --target wasm32-unknown-unknown -p openklic-wasm
 rm -rf "$out"
 mkdir -p "$out"
 cp -r web/index.html web/style.css web/favicon.svg web/js web/img "$out/"
+# Google Search Console's proof that the site is ours; it must be served as is, at the root.
+cp web/google*.html "$out/"
 # The engine: reading, the map and every download, one module.
 wasm-bindgen --target web --no-typescript --out-dir "$out/pkg" \
   target/wasm32-unknown-unknown/release/openklic_wasm.wasm

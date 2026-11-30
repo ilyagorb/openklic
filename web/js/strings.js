@@ -24,7 +24,7 @@ export const T = {
   pythonLink: "Documentatie op GitHub",
   repository: "https://github.com/ilyagorb/openklic",
 
-  footerTagline: "KLIC-leveringen bekijken op uw eigen computer. Zonder account, zonder upload.",
+  footerTagline: "KLIC-leveringen omzetten. Zonder account, zonder upload.",
   introReplay: "Nog een keer",
   footerLicence: "OpenKLIC is vrije software onder de MIT-licentie.",
   footerNotKadaster: "OpenKLIC is geen product van Kadaster.",

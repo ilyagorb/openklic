@@ -139,7 +139,7 @@ function show(result, first) {
     document.body.classList.remove("has-levering", "has-detail");
     $("#viewer").hidden = true;
     $("#welcome").hidden = false;
-    document.title = "OpenKLIC: bekijk uw KLIC-levering";
+    document.title = "OpenKLIC";
     return;
   }
   state.o = o;
